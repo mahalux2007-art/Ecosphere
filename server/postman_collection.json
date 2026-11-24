@@ -1,0 +1,360 @@
+{
+  "info": {
+    "name": "EcoSphere API",
+    "description": "Backend API for the EcoSphere campus sustainability platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "moderatorToken", "value": "" },
+    { "key": "reportId", "value": "" },
+    { "key": "listingId", "value": "" },
+    { "key": "initiativeId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Asha Patel\",\n  \"email\": \"asha.patel@stateu.edu\",\n  \"password\": \"Student123!\",\n  \"department\": \"Environmental Science\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"asha.patel@stateu.edu\",\n  \"password\": \"Student123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "body": { "mode": "raw", "raw": "{\n  \"department\": \"Environmental Science\"\n}" }
+          }
+        },
+        {
+          "name": "Get my activity",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/me/activity"
+          }
+        },
+        {
+          "name": "Get my achievements",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/me/achievements"
+          }
+        },
+        {
+          "name": "Get public profile by id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/REPLACE_WITH_USER_ID" }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Create report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Leaking faucet in Bellweather Hall\",\n  \"description\": \"The faucet has been dripping continuously for about a week.\",\n  \"category\": \"Water\",\n  \"location\": \"Bellweather Hall, 2nd Floor\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List reports (search/filter/sort/paginate)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports?page=1&limit=10&category=Water&status=Submitted&search=faucet&sort=mostUpvoted"
+          }
+        },
+        { "name": "Get report by id", "request": { "method": "GET", "url": "{{baseUrl}}/reports/{{reportId}}" } },
+        {
+          "name": "My reports",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/reports/my" }
+        },
+        {
+          "name": "Update report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"location\": \"Bellweather Hall, 3rd Floor\"\n}" }
+          }
+        },
+        {
+          "name": "Update report status (moderator only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{moderatorToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Resolved\",\n  \"moderatorNotes\": \"Fixed by facilities.\"\n}" }
+          }
+        },
+        {
+          "name": "Toggle upvote",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/reports/{{reportId}}/upvote"
+          }
+        },
+        {
+          "name": "Delete report",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/reports/{{reportId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "Create listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Chemistry textbook\",\n  \"description\": \"Used for one semester, good condition.\",\n  \"category\": \"Books\",\n  \"condition\": \"Good\",\n  \"listingType\": \"Free\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List listings (search/filter/paginate)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/listings?page=1&limit=10&category=Books&status=Available" }
+        },
+        { "name": "Get listing by id", "request": { "method": "GET", "url": "{{baseUrl}}/listings/{{listingId}}" } },
+        {
+          "name": "My listings",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/listings/my" }
+        },
+        {
+          "name": "Update listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/listings/{{listingId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"condition\": \"Like New\"\n}" }
+          }
+        },
+        {
+          "name": "Update listing status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/listings/{{listingId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Reserved\"\n}" }
+          }
+        },
+        {
+          "name": "Toggle interest",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/listings/{{listingId}}/interest"
+          }
+        },
+        {
+          "name": "Delete listing",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/listings/{{listingId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Initiatives",
+      "item": [
+        {
+          "name": "Create initiative",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/initiatives",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Riverside Trail Clean-Up\",\n  \"description\": \"Clearing litter along the riverside walking trail.\",\n  \"category\": \"Clean-up\",\n  \"location\": \"Riverside Trailhead\",\n  \"eventDate\": \"2026-12-10T09:00:00.000Z\",\n  \"maxParticipants\": 60\n}"
+            }
+          }
+        },
+        { "name": "List initiatives", "request": { "method": "GET", "url": "{{baseUrl}}/initiatives?status=Upcoming" } },
+        { "name": "Get initiative by id", "request": { "method": "GET", "url": "{{baseUrl}}/initiatives/{{initiativeId}}" } },
+        {
+          "name": "Join initiative",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/initiatives/{{initiativeId}}/join" }
+        },
+        {
+          "name": "Leave initiative",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/initiatives/{{initiativeId}}/join" }
+        },
+        {
+          "name": "Update initiative",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/initiatives/{{initiativeId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"maxParticipants\": 80\n}" }
+          }
+        },
+        {
+          "name": "Update initiative status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/initiatives/{{initiativeId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Completed\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        { "name": "Overview", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/overview" } },
+        { "name": "Reports by category", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/reports-by-category" } },
+        { "name": "Monthly reports", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/monthly-reports?months=6" } },
+        { "name": "Resolution trends", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/resolution-trends?months=6" } },
+        { "name": "Impact", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/impact" } }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "Classify report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/ai/classify-report",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lights left on overnight\",\n  \"description\": \"The lecture hall lights have stayed on for three nights straight.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Sustainability advice",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/ai/sustainability-advice",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Overflowing recycling bins outside the library.\",\n  \"category\": \"Waste\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Uploads",
+      "item": [
+        {
+          "name": "Upload image",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/uploads/image",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "image", "type": "file", "src": "" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [{ "name": "Health check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } }]
+    }
+  ]
+}
