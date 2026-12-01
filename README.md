@@ -21,14 +21,6 @@ It is a full-stack web application built for a college Full Stack Development pr
 - **AI-assisted category suggestion**: suggests a category as you describe an issue. Uses OpenAI when an API key is configured and falls back to a clearly labeled keyword-based demo mode otherwise.
 - **Resource listings (API)**: the backend supports sharing items for reuse (`Free` / `Exchange`) with an interest toggle. The frontend page for this is planned.
 
-### Eco-points
-
-| Action | Points |
-|---|---|
-| Submit a report | 5 |
-| Join an initiative | 5 |
-| Initiative completed | 20 |
-| Resource reuse completed | 15 |
 
 Each award is protected by a unique per-user key in the database, so retries or double-clicks can never award the same points twice.
 
